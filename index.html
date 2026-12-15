@@ -1,82 +1,220 @@
 <!doctype html>
 <html lang="en">
 <head>
-	<meta charset="utf-8">
-	<title>Fortune Factory</title>
-	<link rel="stylesheet" href="./assets/css/styles.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500&family=Red+Hat+Display:wght@700;900&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fortune Factory</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Arial Black', Impact, sans-serif;
+      background-color: #ffffff;
+      color: #d91e18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    /* Stacked Header Effect */
+    .header-stack {
+      display: flex;
+      flex-direction: column;
+      line-height: 0.95;
+      margin-bottom: 50px;
+      user-select: none;
+    }
+
+    .header-stack span {
+      font-size: clamp(1.8rem, 5vw, 3.8rem);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+    }
+
+    .outline {
+      color: transparent;
+      -webkit-text-stroke: 1.5px #d91e18;
+    }
+
+    .solid {
+      color: #d91e18;
+    }
+
+    /* Cookie Grid */
+    .cookie-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      max-width: 900px;
+      width: 100%;
+      margin-bottom: 40px;
+    }
+
+    @media (max-width: 700px) {
+      .cookie-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 25px;
+      }
+    }
+
+    .cookie-btn {
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      padding: 10px;
+    }
+
+    .cookie-btn:hover {
+      transform: scale(1.08) rotate(-3deg);
+    }
+
+    .cookie-btn svg {
+      width: 100%;
+      max-width: 150px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .prompt-text {
+      font-family: Georgia, serif;
+      font-size: 1.5rem;
+      color: #111111;
+      margin-top: auto;
+    }
+
+    /* Modal / Fortune Slip */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.5);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.active {
+      display: flex;
+    }
+
+    .fortune-slip {
+      background: #fffdf7;
+      border: 2px solid #d91e18;
+      padding: 30px 40px;
+      max-width: 450px;
+      width: 100%;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
+      font-family: 'Courier New', Courier, monospace;
+      color: #222;
+    }
+
+    .fortune-slip p {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    .close-btn {
+      background: #d91e18;
+      color: #fff;
+      border: none;
+      padding: 10px 20px;
+      font-family: sans-serif;
+      font-weight: bold;
+      cursor: pointer;
+      text-transform: uppercase;
+    }
+  </style>
 </head>
 <body>
 
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <defs>
-    <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eebb6a"/><stop offset="1" stop-color="#cf8a3a"/></linearGradient>
-    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8782c"/><stop offset="1" stop-color="#d89a4a"/></linearGradient>
-    <symbol id="cookie" viewBox="0 0 120 100">
-      <polygon points="12,58 32,70 22,92 4,80" fill="#fff" stroke="#ddd" stroke-width="1"/>
-      <path d="M8 56C6 26 42 6 70 16c26 10 42 32 32 54-8 12-26 12-40 2C48 78 22 86 8 56Z" fill="url(#gb)"/>
-      <path d="M62 72C74 54 76 34 70 16c-6 14-16 30-26 38 4 10 10 16 18 18Z" fill="url(#gd)" opacity=".85"/>
-      <path d="M70 16C60 30 52 44 44 54" fill="none" stroke="#a46a22" stroke-width="1.5" opacity=".7"/>
-    </symbol>
-  </defs>
-</svg>
+  <header class="header-stack">
+    <span class="outline">CHOOSE YOUR FORTUNE</span>
+    <span class="outline">CHOOSE YOUR FORTUNE</span>
+    <span class="solid">CHOOSE YOUR FORTUNE</span>
+    <span class="outline">CHOOSE YOUR FORTUNE</span>
+    <span class="outline">CHOOSE YOUR FORTUNE</span>
+  </header>
 
-<!-- 1. choose -->
-<main class="screen on" id="choose">
-  <h1 class="stack" aria-label="Choose your fortune">
-    <span aria-hidden="true">Choose your fortune</span><span aria-hidden="true">Choose your fortune</span>
-    <span class="fill" aria-hidden="true">Choose your fortune</span>
-    <span aria-hidden="true">Choose your fortune</span><span aria-hidden="true">Choose your fortune</span>
-  </h1>
-  <div class="shelf" id="shelf"></div>
-  <p class="hint">click a cookie.</p>
-</main>
+  <main class="cookie-grid" id="cookieGrid"></main>
 
-<!-- 2. crack -->
-<main class="screen red" id="crack">
-  <p class="status" id="status" aria-live="polite">cracking the cookie...</p>
-  <div class="stage" id="stage">
-    <div class="halves" aria-hidden="true">
-      <svg class="l" viewBox="0 0 120 100"><use href="#cookie"/></svg>
-      <svg class="r" viewBox="0 0 120 100"><use href="#cookie"/></svg>
+  <p class="prompt-text">click a cookie.</p>
+
+  <div class="modal-backdrop" id="fortuneModal">
+    <div class="fortune-slip">
+      <p id="fortuneText"></p>
+      <button class="close-btn" id="closeModal">Pick Another</button>
     </div>
-    <p class="band" id="fortune" aria-live="polite"></p>
   </div>
-  <div class="foot">
-    <button class="pill" id="toSend">send a fortune!</button>
-    <button class="box" id="toChoose" aria-label="Back to the cookies">
-      <svg viewBox="0 0 100 110" aria-hidden="true">
-        <path d="M22 30 50 18l28 12-6 70H28Z" fill="#f2f2f2" stroke="#bbb"/>
-        <path d="M22 30h56l-4-14H26Z" fill="#fff" stroke="#bbb"/>
-        <path d="M34 50l16-6 16 6" fill="none" stroke="#e30e0e" stroke-width="2"/>
-        <text x="50" y="66" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#e30e0e">Thank You</text>
-        <path d="M38 80h24M42 86h16" stroke="#e30e0e" stroke-width="2"/>
+
+  <script>
+    const fortunes = [
+      "A fresh start will put you on your way.",
+      "Your creativity will lead you to unexpected success.",
+      "Good news will come to you from far away.",
+      "Now is the time to try something new.",
+      "Patience is your alley at the moment. Don't worry!",
+      "An exciting opportunity lies ahead of you.",
+      "Trust your intuition; it is guiding you well.",
+      "Small steps every day lead to big results."
+    ];
+
+    const grid = document.getElementById('cookieGrid');
+    const modal = document.getElementById('fortuneModal');
+    const fortuneText = document.getElementById('fortuneText');
+    const closeModal = document.getElementById('closeModal');
+
+    // Simple SVG fortune cookie illustration
+    const cookieSVG = `
+      <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
+        <!-- Paper Slip -->
+        <polygon points="35,95 15,125 45,140 65,110" fill="#ffffff" stroke="#e0e0e0" stroke-width="2"/>
+        <!-- Left Half -->
+        <path d="M100,20 C40,20 15,75 30,105 C45,125 85,105 100,75 Z" fill="#e5a95c"/>
+        <!-- Inner Fold Shadow -->
+        <path d="M100,20 L70,85 L100,75 Z" fill="#c28338"/>
+        <!-- Right Half -->
+        <path d="M100,20 C160,20 185,85 160,115 C140,135 95,110 100,75 Z" fill="#d99848"/>
       </svg>
-    </button>
-  </div>
-</main>
+    `;
 
-<!-- 3. send -->
-<main class="screen red" id="send">
-  <h1>Send a fortune to the factory</h1>
-  <div class="row">
-    <div class="pad">
-      <label for="text" class="sr" style="position:absolute;left:-9999px">Your fortune</label>
-      <textarea id="text" maxlength="140" placeholder="type your fortune here..."></textarea>
-      <span class="count" id="count">0 / 140</span>
-    </div>
-    <div class="wrap" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#cookie"/></svg></div>
-  </div>
-  <div class="actions">
-    <button class="pill big" id="submit" disabled>send fortune</button>
-    <p class="note" id="note" aria-live="polite"></p>
-    <button class="pill big" id="another">eat another cookie</button>
-  </div>
-</main>
+    // Render 8 cookies
+    for (let i = 0; i < 8; i++) {
+      const btn = document.createElement('button');
+      btn.className = 'cookie-btn';
+      btn.setAttribute('aria-label', `Fortune Cookie ${i + 1}`);
+      btn.innerHTML = cookieSVG;
 
-<script src="script.js"></script>
+      // Slight random rotation to mimic the natural layout
+      const rotation = (i % 2 === 0 ? -8 : 10);
+      btn.style.transform = `rotate(${rotation}deg)`;
+
+      btn.addEventListener('click', () => {
+        const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
+        fortuneText.textContent = randomFortune;
+        modal.classList.add('active');
+      });
+
+      grid.appendChild(btn);
+    }
+
+    closeModal.addEventListener('click', () => {
+      modal.classList.remove('active');
+    });
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('active');
+    });
+  </script>
 </body>
 </html>
