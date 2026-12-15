@@ -2,15 +2,81 @@
 <html lang="en">
 <head>
 	<meta charset="utf-8">
-	<title>Website Template</title>
+	<title>Fortune Factory</title>
 	<link rel="stylesheet" href="./assets/css/styles.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Condensed:wght@400;500&family=Red+Hat+Display:wght@700;900&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-	<h1>Website Template</h1>
-	<p>Fork and use this template repo (a.k.a. "boilerplate") for any web project</p>
-	<img src="assets/img/cat.jpg" alt="">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eebb6a"/><stop offset="1" stop-color="#cf8a3a"/></linearGradient>
+    <linearGradient id="gd" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#b8782c"/><stop offset="1" stop-color="#d89a4a"/></linearGradient>
+    <symbol id="cookie" viewBox="0 0 120 100">
+      <polygon points="12,58 32,70 22,92 4,80" fill="#fff" stroke="#ddd" stroke-width="1"/>
+      <path d="M8 56C6 26 42 6 70 16c26 10 42 32 32 54-8 12-26 12-40 2C48 78 22 86 8 56Z" fill="url(#gb)"/>
+      <path d="M62 72C74 54 76 34 70 16c-6 14-16 30-26 38 4 10 10 16 18 18Z" fill="url(#gd)" opacity=".85"/>
+      <path d="M70 16C60 30 52 44 44 54" fill="none" stroke="#a46a22" stroke-width="1.5" opacity=".7"/>
+    </symbol>
+  </defs>
+</svg>
 
-	<script src="./assets/js/main.js"></script>
+<!-- 1. choose -->
+<main class="screen on" id="choose">
+  <h1 class="stack" aria-label="Choose your fortune">
+    <span aria-hidden="true">Choose your fortune</span><span aria-hidden="true">Choose your fortune</span>
+    <span class="fill" aria-hidden="true">Choose your fortune</span>
+    <span aria-hidden="true">Choose your fortune</span><span aria-hidden="true">Choose your fortune</span>
+  </h1>
+  <div class="shelf" id="shelf"></div>
+  <p class="hint">click a cookie.</p>
+</main>
+
+<!-- 2. crack -->
+<main class="screen red" id="crack">
+  <p class="status" id="status" aria-live="polite">cracking the cookie...</p>
+  <div class="stage" id="stage">
+    <div class="halves" aria-hidden="true">
+      <svg class="l" viewBox="0 0 120 100"><use href="#cookie"/></svg>
+      <svg class="r" viewBox="0 0 120 100"><use href="#cookie"/></svg>
+    </div>
+    <p class="band" id="fortune" aria-live="polite"></p>
+  </div>
+  <div class="foot">
+    <button class="pill" id="toSend">send a fortune!</button>
+    <button class="box" id="toChoose" aria-label="Back to the cookies">
+      <svg viewBox="0 0 100 110" aria-hidden="true">
+        <path d="M22 30 50 18l28 12-6 70H28Z" fill="#f2f2f2" stroke="#bbb"/>
+        <path d="M22 30h56l-4-14H26Z" fill="#fff" stroke="#bbb"/>
+        <path d="M34 50l16-6 16 6" fill="none" stroke="#e30e0e" stroke-width="2"/>
+        <text x="50" y="66" text-anchor="middle" font-family="Georgia,serif" font-style="italic" font-size="11" fill="#e30e0e">Thank You</text>
+        <path d="M38 80h24M42 86h16" stroke="#e30e0e" stroke-width="2"/>
+      </svg>
+    </button>
+  </div>
+</main>
+
+<!-- 3. send -->
+<main class="screen red" id="send">
+  <h1>Send a fortune to the factory</h1>
+  <div class="row">
+    <div class="pad">
+      <label for="text" class="sr" style="position:absolute;left:-9999px">Your fortune</label>
+      <textarea id="text" maxlength="140" placeholder="type your fortune here..."></textarea>
+      <span class="count" id="count">0 / 140</span>
+    </div>
+    <div class="wrap" aria-hidden="true"><svg viewBox="0 0 120 100"><use href="#cookie"/></svg></div>
+  </div>
+  <div class="actions">
+    <button class="pill big" id="submit" disabled>send fortune</button>
+    <p class="note" id="note" aria-live="polite"></p>
+    <button class="pill big" id="another">eat another cookie</button>
+  </div>
+</main>
+
+<script src="script.js"></script>
 </body>
 </html>
