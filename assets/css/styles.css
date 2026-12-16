@@ -29,7 +29,7 @@ body {
 }
 
 .container {
-  width: 50%;
+  width: 100%;
   max-width: 980px;
   display: flex;
   flex-direction: column;
@@ -39,7 +39,7 @@ body {
 /* Stacked Typography Header */
 .hero {
   text-align: center;
-  margin-bottom: 3.5rem;
+  margin-bottom: 3.;
   user-select: none;
 }
 
@@ -48,7 +48,7 @@ body {
   flex-direction: column;
   align-items: center;
   line-height: 0.96;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.02;
 }
 
 .outline-text,
