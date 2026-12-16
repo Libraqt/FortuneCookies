@@ -145,7 +145,7 @@ body {
   color: #ffffff;
 }
 
-/* Modals */
+/* modals */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -322,7 +322,7 @@ textarea:focus {
   }
 }
 
-/* Responsive Grid */
+/* responsive Grid */
 @media (max-width: 768px) {
   .cookie-grid {
     grid-template-columns: repeat(2, 1fr);
