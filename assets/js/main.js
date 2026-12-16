@@ -1,249 +1,174 @@
 // main.js
-// FORTUNE FACTORY
-// click a cookie -> read a stranger's fortune -> send your own
-
-
-// ---------- SETUP ----------
-
-// to share fortunes between people, paste your Supabase info here
-// if these are empty, fortunes are only saved in your own browser
-var SUPABASE_URL = "";
-var SUPABASE_KEY = "";
-
-// starter fortunes so the cookies are never empty
-var starterFortunes = [
-  "Your fortune is in another fortune.",
-  "Drink water. Text back. Both matter.",
-  "The person ahead of you in line is also doing their best.",
-  "You will soon find the charger you thought you lost.",
-  "Today is a good day to call someone you miss.",
-  "Be the reason a stranger holds the door.",
-  "The soup is better the second day. So are you.",
-  "Whatever you are avoiding takes ten minutes.",
-  "Someone is glad you exist and has never said so.",
-  "A small risk this week will be a good story later.",
-  "Nobody knows what they are doing. Proceed anyway.",
-  "Your next idea is hiding in a boring afternoon.",
-  "You are not behind. There is no race.",
-  "Eat the dessert first. It is a sign.",
-  "Luck is mostly showing up and being kind.",
-  "Look up. The sky is doing something."
+const DEFAULT_FORTUNES = [
+  "A small coincidence this week is actually an invitation.",
+  "You are closer to finishing the thing you keep putting off than you think.",
+  "Someone you haven't texted in months is waiting for an excuse to catch up.",
+  "Not every open tab needs to be read today. Close three and breathe.",
+  "Your next good idea will show up while your hands are busy.",
+  "Say yes to the unplanned detour—it has better stories.",
+  "A quiet morning will give you the answer a loud week couldn't.",
+  "The version of you from two years ago would be proud of where you stand.",
+  "Leave room in your schedule for something you didn't plan.",
+  "A stranger's small kindness will reset your whole afternoon.",
+  "Trust the rough draft; polish comes later.",
+  "What feels like a delay is quietly protecting your timing."
 ];
 
-// the fortune the person just sent (so they don't get it back right away)
-var myLastFortune = "";
+const STORAGE_KEY = "fortune_factory_custom_fortunes";
+const COOKIE_COUNT = 8;
 
-// grab the things on the page we need
-var screens = document.querySelectorAll(".screen");
-var shelf = document.getElementById("shelf");
-var crackScreen = document.getElementById("crack");
-var stage = document.getElementById("stage");
-var statusText = document.getElementById("status");
-var fortuneText = document.getElementById("fortune");
-var sendScreen = document.getElementById("send");
-var textBox = document.getElementById("text");
-var counter = document.getElementById("count");
-var sendButton = document.getElementById("submit");
-var note = document.getElementById("note");
+// Alternating slip orientation to match the playful layout
+const SLIP_DIRECTIONS = ["right", "left", "left", "left", "right", "right", "right", "right"];
 
+const cookieGrid = document.getElementById("cookieGrid");
+const fortuneModal = document.getElementById("fortuneModal");
+const submitModal = document.getElementById("submitModal");
+const fortuneText = document.getElementById("fortuneText");
+const luckyNumbers = document.getElementById("luckyNumbers");
 
-// ---------- SMALL HELPERS ----------
+const closeFortuneBtn = document.getElementById("closeFortuneBtn");
+const pickAnotherBtn = document.getElementById("pickAnotherBtn");
+const writeFromModalBtn = document.getElementById("writeFromModalBtn");
 
-// pick a random whole number from 0 up to (but not including) max
-function randomNumber(max) {
-  return Math.floor(Math.random() * max);
-}
+const openSubmitBtn = document.getElementById("openSubmitBtn");
+const closeSubmitBtn = document.getElementById("closeSubmitBtn");
+const fortuneForm = document.getElementById("fortuneForm");
+const newFortuneInput = document.getElementById("newFortuneInput");
+const charCount = document.getElementById("charCount");
 
-// show one screen and hide the others
-function showScreen(id) {
-  for (var i = 0; i < screens.length; i++) {
-    if (screens[i].id === id) {
-      screens[i].classList.add("on");
-    } else {
-      screens[i].classList.remove("on");
-    }
-  }
-  window.scrollTo(0, 0);
-}
-
-
-// ---------- SAVING AND LOADING FORTUNES ----------
-
-// get the fortunes people sent in (from supabase or this browser)
-async function getSavedFortunes() {
-  var saved = [];
-
-  if (SUPABASE_URL !== "" && SUPABASE_KEY !== "") {
-    try {
-      var url = SUPABASE_URL + "/rest/v1/fortunes?select=text&order=created_at.desc&limit=200";
-      var response = await fetch(url, {
-        headers: { apikey: SUPABASE_KEY, Authorization: "Bearer " + SUPABASE_KEY }
-      });
-      var rows = await response.json();
-      for (var i = 0; i < rows.length; i++) {
-        saved.push(rows[i].text);
-      }
-    } catch (error) {
-      console.log("could not load fortunes", error);
-    }
-  } else {
-    try {
-      saved = JSON.parse(localStorage.getItem("fortunes")) || [];
-    } catch (error) {
-      saved = [];
-    }
-  }
-
-  return saved;
-}
-
-// save one new fortune
-async function saveFortune(text) {
-  if (SUPABASE_URL !== "" && SUPABASE_KEY !== "") {
-    var response = await fetch(SUPABASE_URL + "/rest/v1/fortunes", {
-      method: "POST",
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: "Bearer " + SUPABASE_KEY,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ text: text })
-    });
-    if (!response.ok) {
-      throw new Error("could not save");
-    }
-  } else {
-    var saved = await getSavedFortunes();
-    saved.push(text);
-    try {
-      localStorage.setItem("fortunes", JSON.stringify(saved));
-    } catch (error) {
-      console.log("could not save to browser", error);
-    }
-  }
-}
-
-
-// ---------- SCREEN 1: CHOOSE A COOKIE ----------
-
-// make 8 cookies, each one tilted a different amount
-function makeCookies() {
-  shelf.innerHTML = "";
-
-  for (var i = 0; i < 8; i++) {
-    var tilt = randomNumber(36) - 18;
-    var flip = 1;
-    if (randomNumber(2) === 0) {
-      flip = -1;
-    }
-
-    var cookie = document.createElement("button");
-    cookie.className = "cookie";
-    cookie.style.setProperty("--r", tilt + "deg");
-    cookie.setAttribute("aria-label", "Crack cookie " + (i + 1));
-    cookie.innerHTML =
-      '<svg viewBox="0 0 120 100" style="transform: rotate(' + tilt + "deg) scaleX(" + flip + ')">' +
-      '<use href="#cookie"/></svg>';
-    cookie.addEventListener("click", crackCookie);
-
-    shelf.appendChild(cookie);
-  }
-}
-
-
-// ---------- SCREEN 2: CRACK THE COOKIE ----------
-
-async function crackCookie() {
-  // reset from the last cookie
-  stage.classList.remove("shaking");
-  stage.classList.remove("cracked");
-  crackScreen.classList.remove("cracked");
-  fortuneText.textContent = "";
-  statusText.textContent = "cracking the cookie...";
-
-  showScreen("crack");
-
-  // make the cookie shake
-  void stage.offsetWidth; // this line restarts the animation
-  stage.classList.add("shaking");
-
-  // load the fortunes and wait 1.2 seconds, at the same time
-  var results = await Promise.all([
-    getSavedFortunes(),
-    new Promise(function (done) { setTimeout(done, 1200); })
-  ]);
-
-  // put saved fortunes + starter fortunes together
-  var allFortunes = results[0].concat(starterFortunes);
-
-  // don't show the person the fortune they just sent
-  var choices = [];
-  for (var i = 0; i < allFortunes.length; i++) {
-    if (allFortunes[i] !== myLastFortune) {
-      choices.push(allFortunes[i]);
-    }
-  }
-
-  // pick a random one and show it
-  fortuneText.textContent = choices[randomNumber(choices.length)];
-  stage.classList.remove("shaking");
-  stage.classList.add("cracked");
-  crackScreen.classList.add("cracked");
-  statusText.textContent = "a stranger left this for you";
-}
-
-
-// ---------- SCREEN 3: SEND A FORTUNE ----------
-
-function openSendScreen() {
-  sendScreen.classList.remove("sent");
-  note.textContent = "";
-  showScreen("send");
-  textBox.focus();
-}
-
-// runs every time the person types
-textBox.addEventListener("input", function () {
-  counter.textContent = textBox.value.length + " / 140";
-  note.textContent = "";
-
-  // only let them send if they typed something
-  sendButton.disabled = textBox.value.trim() === "";
-});
-
-// runs when the person clicks "send fortune"
-sendButton.addEventListener("click", async function () {
-  var fortune = textBox.value.trim();
-  if (fortune === "") {
-    return;
-  }
-
-  sendButton.disabled = true;
-
+// Load stored custom fortunes + defaults
+function getAllFortunes() {
   try {
-    await saveFortune(fortune);
-    myLastFortune = fortune;
-    sendScreen.classList.add("sent");
-    note.textContent = "sent. a stranger will find it.";
-    textBox.value = "";
-    counter.textContent = "0 / 140";
-  } catch (error) {
-    note.textContent = "couldn't send that one. check your connection and try again.";
-    sendButton.disabled = false;
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    return [...DEFAULT_FORTUNES, ...saved];
+  } catch {
+    return [...DEFAULT_FORTUNES];
   }
-});
-
-
-// ---------- BUTTONS AND START ----------
-
-function backToCookies() {
-  makeCookies();
-  showScreen("choose");
 }
 
-document.getElementById("toSend").addEventListener("click", openSendScreen);
-document.getElementById("toChoose").addEventListener("click", backToCookies);
-document.getElementById("another").addEventListener("click", backToCookies);
+function saveCustomFortune(text) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+    saved.push(text);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+  } catch (err) {
+    console.error("Could not save fortune:", err);
+  }
+}
 
-// start the page
-makeCookies();
+function generateLuckyNumbers() {
+  const nums = new Set();
+  while (nums.size < 6) {
+    nums.add(Math.floor(Math.random() * 49) + 1);
+  }
+  return `LUCKY NUMBERS: ${Array.from(nums).sort((a, b) => a - b).join(" · ")}`;
+}
+
+// Inline SVG for each fortune cookie
+function createCookieSVG(slipSide = "right") {
+  const isLeft = slipSide === "left";
+  return `
+    <svg viewBox="0 0 200 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Paper Slip -->
+      ${
+        isLeft
+          ? `<polygon points="56,92 22,114 44,132 76,106" fill="#F4F2EE" stroke="#E2DDD5" stroke-width="1"/>`
+          : `<polygon points="144,92 178,114 156,132 124,106" fill="#F4F2EE" stroke="#E2DDD5" stroke-width="1"/>`
+      }
+      <!-- Back/Inner Fold Shadow -->
+      <path d="M35 88 C45 30, 155 30, 165 88 C145 112, 55 112, 35 88 Z" fill="#C47E2C"/>
+      <!-- Left Lobe -->
+      <path d="M100 28 C52 28, 22 68, 34 102 C44 126, 86 122, 108 94 C94 74, 92 50, 100 28 Z" fill="#E3A354"/>
+      <!-- Center Crease Shadow -->
+      <path d="M100 28 C90 52, 92 76, 108 94 L118 84 C104 68, 102 48, 100 28 Z" fill="#B56E22" opacity="0.65"/>
+      <!-- Right Lobe -->
+      <path d="M100 28 C148 28, 178 68, 166 102 C156 126, 114 122, 92 94 C106 74, 108 50, 100 28 Z" fill="#DDA052"/>
+      <!-- Highlight Rim -->
+      <path d="M44 64 C56 40, 82 32, 98 31" stroke="#F2BE79" stroke-width="2.5" stroke-linecap="round" opacity="0.6"/>
+    </svg>
+  `;
+}
+
+// Render 8 cookies in the grid
+function renderCookies() {
+  cookieGrid.innerHTML = "";
+  for (let i = 0; i < COOKIE_COUNT; i++) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "cookie-btn";
+    btn.setAttribute("aria-label", `Fortune cookie ${i + 1}`);
+    btn.innerHTML = createCookieSVG(SLIP_DIRECTIONS[i % SLIP_DIRECTIONS.length]);
+
+    btn.addEventListener("click", () => {
+      btn.classList.add("cracked");
+      openRandomFortune();
+    });
+
+    cookieGrid.appendChild(btn);
+  }
+}
+
+function openRandomFortune() {
+  const pool = getAllFortunes();
+  const chosen = pool[Math.floor(Math.random() * pool.length)];
+  fortuneText.textContent = `“${chosen}”`;
+  luckyNumbers.textContent = generateLuckyNumbers();
+  fortuneModal.hidden = false;
+}
+
+function closeAllModals() {
+  fortuneModal.hidden = true;
+  submitModal.hidden = true;
+}
+
+// Event Listeners
+closeFortuneBtn.addEventListener("click", closeAllModals);
+pickAnotherBtn.addEventListener("click", closeAllModals);
+
+writeFromModalBtn.addEventListener("click", () => {
+  fortuneModal.hidden = true;
+  submitModal.hidden = false;
+  newFortuneInput.focus();
+});
+
+openSubmitBtn.addEventListener("click", () => {
+  submitModal.hidden = false;
+  newFortuneInput.focus();
+});
+
+closeSubmitBtn.addEventListener("click", closeAllModals);
+
+// Close modal when clicking backdrop or pressing Escape
+[fortuneModal, submitModal].forEach((modal) => {
+  modal.addEventListener("click", (e) => {
+    if (e.target === modal) closeAllModals();
+  });
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeAllModals();
+});
+
+// Character counter & form submission
+newFortuneInput.addEventListener("input", () => {
+  charCount.textContent = `${newFortuneInput.value.length} / 140`;
+});
+
+fortuneForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = newFortuneInput.value.trim();
+  if (!text) return;
+
+  saveCustomFortune(text);
+  newFortuneInput.value = "";
+  charCount.textContent = "0 / 140";
+  submitModal.hidden = true;
+
+  // Immediately show the newly baked fortune
+  fortuneText.textContent = `“${text}”`;
+  luckyNumbers.textContent = generateLuckyNumbers();
+  fortuneModal.hidden = false;
+});
+
+// initialize
+renderCookies();

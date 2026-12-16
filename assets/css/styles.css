@@ -1,184 +1,331 @@
 /* styles.css */
-html {
-	margin: 0;
-	padding: 0;
-	}
-body { 
-	font: 75% georgia, sans-serif;
-	line-height: 1.88889;
-	color: #555753; 
-	background: #fff url(http://csszengarden.com/001/blossoms.jpg) no-repeat bottom right; 
-	margin: 0; 
-	padding: 0;
-	}
-p { 
-	margin-top: 0; 
-	text-align: justify;
-	}
-h3 { 
-	font: italic normal 1.4em georgia, sans-serif;
-	letter-spacing: 1px; 
-	margin-bottom: 0; 
-	color: #7D775C;
-	}
-a:link { 
-	font-weight: bold; 
-	text-decoration: none; 
-	color: #B7A5DF;
-	}
-a:visited { 
-	font-weight: bold; 
-	text-decoration: none; 
-	color: #D4CDDC;
-	}
-a:hover, a:focus, a:active { 
-	text-decoration: underline; 
-	color: #9685BA;
-	}
-abbr {
-	border-bottom: none;
-	}
-
-
-/* specific divs */
-.page-wrapper { 
-	background: url(http://csszengarden.com/001/zen-bg.jpg) no-repeat top left; 
-	padding: 0 175px 0 110px;  
-	margin: 0; 
-	position: relative;
-	}
-
-.intro { 
-	min-width: 470px;
-	width: 100%;
-	}
-
-header h1 { 
-	background: transparent url(http://csszengarden.com/001/h1.gif) no-repeat top left;
-	margin-top: 10px;
-	display: block;
-	width: 219px;
-	height: 87px;
-	float: left;
-
-	text-indent: 100%;
-	white-space: nowrap;
-	overflow: hidden;
-	}
-header h2 { 
-	background: transparent url(http://csszengarden.com/001/h2.gif) no-repeat top left; 
-	margin-top: 58px; 
-	margin-bottom: 40px; 
-	width: 200px; 
-	height: 18px; 
-	float: right;
-
-	text-indent: 100%;
-	white-space: nowrap;
-	overflow: hidden;
-	}
-header {
-	padding-top: 20px;
-	height: 87px;
+:root {
+  --bg-color: #ffffff;
+  --accent-red: #e31919;
+  --accent-red-dark: #b81212;
+  --cookie-light: #e5a95c;
+  --cookie-mid: #d69342;
+  --cookie-shadow: #b57327;
+  --slip-paper: #fdfbf7;
+  --text-dark: #1c1917;
+  --text-muted: #6b6560;
 }
 
-.summary {
-	clear: both; 
-	margin: 20px 20px 20px 10px; 
-	width: 160px; 
-	float: left;
-	}
-.summary p {
-	font: italic 1.1em/2.2 georgia; 
-	text-align: center;
-	}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
 
-.preamble {
-	clear: right; 
-	padding: 0px 10px 0 10px;
-	}
-.supporting {	
-	padding-left: 10px; 
-	margin-bottom: 40px;
-	}
+body {
+  background-color: var(--bg-color);
+  color: var(--text-dark);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 3rem 1.5rem 4rem;
+}
 
-footer { 
-	text-align: center; 
-	}
-footer a:link, footer a:visited { 
-	margin-right: 20px; 
-	}
+.container {
+  width: 100%;
+  max-width: 980px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 
-.sidebar {
-	margin-left: 600px; 
-	position: absolute; 
-	top: 0; 
-	right: 0;
-	}
-.sidebar .wrapper { 
-	font: 10px verdana, sans-serif; 
-	background: transparent url(http://csszengarden.com/001/paper-bg.jpg) top left repeat-y; 
-	padding: 10px; 
-	margin-top: 150px; 
-	width: 130px; 
-	}
-.sidebar h3.select { 
-	background: transparent url(http://csszengarden.com/001/h3.gif) no-repeat top left; 
-	margin: 10px 0 5px 0; 
-	width: 97px; 
-	height: 16px; 
+/* Stacked Typography Header */
+.hero {
+  text-align: center;
+  margin-bottom: 3.5rem;
+  user-select: none;
+}
 
-	text-indent: 100%;
-	white-space: nowrap;
-	overflow: hidden;
-	}
-.sidebar h3.archives { 
-	background: transparent url(http://csszengarden.com/001/h5.gif) no-repeat top left; 
-	margin: 25px 0 5px 0; 
-	width:57px; 
-	height: 14px; 
+.title-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  line-height: 0.96;
+  letter-spacing: 0.02em;
+}
 
-	text-indent: 100%;
-	white-space: nowrap;
-	overflow: hidden;
-	}
-.sidebar h3.resources { 
-	background: transparent url(http://csszengarden.com/001/h6.gif) no-repeat top left; 
-	margin: 25px 0 5px 0; 
-	width:63px; 
-	height: 10px; 
+.outline-text,
+.solid-text {
+  font-size: clamp(1.65rem, 5.2vw, 3.65rem);
+  font-weight: 800;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
 
-	text-indent: 100%;
-	white-space: nowrap;
-	overflow: hidden;
-	}
+.outline-text {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--accent-red);
+}
 
+.solid-text {
+  color: var(--accent-red);
+}
 
-.sidebar ul {
-	margin: 0;
-	padding: 0;
-	}
-.sidebar li {
-	line-height: 1.3em; 
-	background: transparent url(http://csszengarden.com/001/cr1.gif) no-repeat top center; 
-	display: block; 
-	padding-top: 5px; 
-	margin-bottom: 5px;
-	list-style-type: none;
-	}
-.sidebar li a:link {
-	color: #988F5E;
-	}
-.sidebar li a:visited {
-	color: #B3AE94;
-	}
+.subtitle {
+  margin-top: 1.25rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  letter-spacing: 0.03em;
+}
 
+/* Cookie Grid */
+.cookie-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2.5rem 1.5rem;
+  justify-items: center;
+  margin-bottom: 3.5rem;
+}
 
-.extra1 {
-	background: transparent url(http://csszengarden.com/001/cr2.gif) top left no-repeat; 
-	position: absolute; 
-	top: 40px; 
-	right: 0; 
-	width: 148px; 
-	height: 110px;
-	}
+.cookie-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.5rem;
+  width: 100%;
+  max-width: 190px;
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+  position: relative;
+}
+
+.cookie-btn:hover {
+  transform: translateY(-6px) rotate(-3deg) scale(1.04);
+}
+
+.cookie-btn:active {
+  transform: scale(0.95);
+}
+
+.cookie-btn svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  overflow: visible;
+}
+
+/* Cracked state */
+.cookie-btn.cracked {
+  opacity: 0.45;
+  transform: scale(0.94);
+}
+
+.cookie-btn.cracked:hover {
+  opacity: 0.85;
+  transform: translateY(-3px) scale(0.98);
+}
+
+/* Footer Button */
+.footer-actions {
+  margin-top: 1rem;
+}
+
+.btn-outline {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.88rem;
+  color: var(--accent-red);
+  background: transparent;
+  border: 1.5px solid var(--accent-red);
+  padding: 0.75rem 1.4rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-outline:hover {
+  background: var(--accent-red);
+  color: #ffffff;
+}
+
+/* Modals */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 18, 17, 0.45);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.25rem;
+  z-index: 100;
+  animation: fadeIn 0.2s ease;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  background: #ffffff;
+  border: 2px solid var(--accent-red);
+  border-radius: 14px;
+  width: 100%;
+  max-width: 460px;
+  padding: 2rem 1.75rem 1.75rem;
+  position: relative;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.14);
+  animation: popUp 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.close-btn {
+  position: absolute;
+  top: 0.85rem;
+  right: 1rem;
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.close-btn:hover {
+  color: var(--accent-red);
+}
+
+.modal-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: var(--accent-red);
+  margin-bottom: 1rem;
+}
+
+.modal-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 1rem;
+}
+
+/* Fortune Paper Slip */
+.fortune-slip {
+  background: var(--slip-paper);
+  border: 1.5px solid #e7dfd5;
+  border-left: 5px solid var(--accent-red);
+  border-right: 5px solid var(--accent-red);
+  padding: 1.5rem 1.25rem;
+  margin-bottom: 1.5rem;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+}
+
+.fortune-message {
+  font-family: 'Space Mono', monospace;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: #18181b;
+  margin-bottom: 1rem;
+}
+
+.fortune-meta {
+  border-top: 1px dashed #d6cfc7;
+  padding-top: 0.65rem;
+  display: flex;
+  justify-content: space-between;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.75rem;
+  color: var(--accent-red);
+  letter-spacing: 0.06em;
+}
+
+/* Modal Buttons & Form */
+.modal-actions {
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.btn-primary,
+.btn-secondary {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  padding: 0.7rem 1.15rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.18s ease;
+  flex: 1;
+  text-align: center;
+}
+
+.btn-primary {
+  background: var(--accent-red);
+  color: #ffffff;
+  border: 1.5px solid var(--accent-red);
+}
+
+.btn-primary:hover {
+  background: var(--accent-red-dark);
+  border-color: var(--accent-red-dark);
+}
+
+.btn-secondary {
+  background: #ffffff;
+  color: var(--text-dark);
+  border: 1.5px solid #d4d4d8;
+}
+
+.btn-secondary:hover {
+  border-color: var(--text-dark);
+}
+
+textarea {
+  width: 100%;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.92rem;
+  padding: 0.85rem;
+  border: 1.5px solid #d4d4d8;
+  border-radius: 8px;
+  resize: vertical;
+  margin-bottom: 0.75rem;
+}
+
+textarea:focus {
+  outline: none;
+  border-color: var(--accent-red);
+}
+
+.form-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.char-count {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Responsive Grid */
+@media (max-width: 768px) {
+  .cookie-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 2rem 1rem;
+  }
+}

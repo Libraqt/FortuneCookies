@@ -1,220 +1,82 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Fortune Factory</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      font-family: 'Arial Black', Impact, sans-serif;
-      background-color: #ffffff;
-      color: #d91e18;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      min-height: 100vh;
-      padding: 40px 20px;
-      text-align: center;
-    }
-
-    /* Stacked Header Effect */
-    .header-stack {
-      display: flex;
-      flex-direction: column;
-      line-height: 0.95;
-      margin-bottom: 50px;
-      user-select: none;
-    }
-
-    .header-stack span {
-      font-size: clamp(1.8rem, 5vw, 3.8rem);
-      letter-spacing: 2px;
-      text-transform: uppercase;
-    }
-
-    .outline {
-      color: transparent;
-      -webkit-text-stroke: 1.5px #d91e18;
-    }
-
-    .solid {
-      color: #d91e18;
-    }
-
-    /* Cookie Grid */
-    .cookie-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 40px;
-      max-width: 900px;
-      width: 100%;
-      margin-bottom: 40px;
-    }
-
-    @media (max-width: 700px) {
-      .cookie-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 25px;
-      }
-    }
-
-    .cookie-btn {
-      background: none;
-      border: none;
-      cursor: pointer;
-      transition: transform 0.2s ease;
-      padding: 10px;
-    }
-
-    .cookie-btn:hover {
-      transform: scale(1.08) rotate(-3deg);
-    }
-
-    .cookie-btn svg {
-      width: 100%;
-      max-width: 150px;
-      height: auto;
-      overflow: visible;
-    }
-
-    .prompt-text {
-      font-family: Georgia, serif;
-      font-size: 1.5rem;
-      color: #111111;
-      margin-top: auto;
-    }
-
-    /* Modal / Fortune Slip */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.5);
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 100;
-    }
-
-    .modal-backdrop.active {
-      display: flex;
-    }
-
-    .fortune-slip {
-      background: #fffdf7;
-      border: 2px solid #d91e18;
-      padding: 30px 40px;
-      max-width: 450px;
-      width: 100%;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2);
-      font-family: 'Courier New', Courier, monospace;
-      color: #222;
-    }
-
-    .fortune-slip p {
-      font-size: 1.2rem;
-      font-weight: bold;
-      margin-bottom: 20px;
-      line-height: 1.4;
-    }
-
-    .close-btn {
-      background: #d91e18;
-      color: #fff;
-      border: none;
-      padding: 10px 20px;
-      font-family: sans-serif;
-      font-weight: bold;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
+  <main class="container">
+    <!-- Stacked Hero Title -->
+    <header class="hero">
+      <div class="title-stack" aria-label="Choose Your Fortune">
+        <span class="outline-text" aria-hidden="true">CHOOSE YOUR FORTUNE</span>
+        <span class="outline-text" aria-hidden="true">CHOOSE YOUR FORTUNE</span>
+        <h1 class="solid-text">CHOOSE YOUR FORTUNE</h1>
+        <span class="outline-text" aria-hidden="true">CHOOSE YOUR FORTUNE</span>
+        <span class="outline-text" aria-hidden="true">CHOOSE YOUR FORTUNE</span>
+      </div>
+      <p class="subtitle">click a cookie.</p>
+    </header>
 
-  <header class="header-stack">
-    <span class="outline">CHOOSE YOUR FORTUNE</span>
-    <span class="outline">CHOOSE YOUR FORTUNE</span>
-    <span class="solid">CHOOSE YOUR FORTUNE</span>
-    <span class="outline">CHOOSE YOUR FORTUNE</span>
-    <span class="outline">CHOOSE YOUR FORTUNE</span>
-  </header>
+    <!-- Interactive Cookie Grid -->
+    <section class="cookie-grid" id="cookieGrid" aria-label="Fortune cookies"></section>
 
-  <main class="cookie-grid" id="cookieGrid"></main>
+    <!-- Bottom Action to Leave a Fortune -->
+    <footer class="footer-actions">
+      <button type="button" class="btn-outline" id="openSubmitBtn">
+        + leave a fortune for a stranger
+      </button>
+    </footer>
+  </main>
 
-  <p class="prompt-text">click a cookie.</p>
+  <!-- Modal: Reveal Fortune -->
+  <div class="modal-backdrop" id="fortuneModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="fortuneTitle">
+      <button type="button" class="close-btn" id="closeFortuneBtn" aria-label="Close">&times;</button>
+      <p class="modal-eyebrow" id="fortuneTitle">YOUR FORTUNE</p>
+      
+      <div class="fortune-slip">
+        <p class="fortune-message" id="fortuneText"></p>
+        <div class="fortune-meta">
+          <span class="lucky-numbers" id="luckyNumbers"></span>
+        </div>
+      </div>
 
-  <div class="modal-backdrop" id="fortuneModal">
-    <div class="fortune-slip">
-      <p id="fortuneText"></p>
-      <button class="close-btn" id="closeModal">Pick Another</button>
+      <div class="modal-actions">
+        <button type="button" class="btn-primary" id="pickAnotherBtn">pick another cookie</button>
+        <button type="button" class="btn-secondary" id="writeFromModalBtn">write one back</button>
+      </div>
     </div>
   </div>
 
-  <script>
-    const fortunes = [
-      "A fresh start will put you on your way.",
-      "Your creativity will lead you to unexpected success.",
-      "Good news will come to you from far away.",
-      "Now is the time to try something new.",
-      "Patience is your alley at the moment. Don't worry!",
-      "An exciting opportunity lies ahead of you.",
-      "Trust your intuition; it is guiding you well.",
-      "Small steps every day lead to big results."
-    ];
+  <!-- Modal: Submit Custom Fortune -->
+  <div class="modal-backdrop" id="submitModal" hidden>
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="submitTitle">
+      <button type="button" class="close-btn" id="closeSubmitBtn" aria-label="Close">&times;</button>
+      <p class="modal-eyebrow" id="submitTitle">BAKE A FORTUNE</p>
+      <p class="modal-desc">Write an anonymous note, prediction, or piece of advice to add into the cookie jar.</p>
 
-    const grid = document.getElementById('cookieGrid');
-    const modal = document.getElementById('fortuneModal');
-    const fortuneText = document.getElementById('fortuneText');
-    const closeModal = document.getElementById('closeModal');
+      <form id="fortuneForm">
+        <textarea
+          id="newFortuneInput"
+          rows="3"
+          maxlength="140"
+          placeholder="e.g., The detour you took today will make sense by Friday."
+          required
+        ></textarea>
+        <div class="form-footer">
+          <span class="char-count" id="charCount">0 / 140</span>
+          <button type="submit" class="btn-primary">bake into jar</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-    // Simple SVG fortune cookie illustration
-    const cookieSVG = `
-      <svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg">
-        <!-- Paper Slip -->
-        <polygon points="35,95 15,125 45,140 65,110" fill="#ffffff" stroke="#e0e0e0" stroke-width="2"/>
-        <!-- Left Half -->
-        <path d="M100,20 C40,20 15,75 30,105 C45,125 85,105 100,75 Z" fill="#e5a95c"/>
-        <!-- Inner Fold Shadow -->
-        <path d="M100,20 L70,85 L100,75 Z" fill="#c28338"/>
-        <!-- Right Half -->
-        <path d="M100,20 C160,20 185,85 160,115 C140,135 95,110 100,75 Z" fill="#d99848"/>
-      </svg>
-    `;
-
-    // Render 8 cookies
-    for (let i = 0; i < 8; i++) {
-      const btn = document.createElement('button');
-      btn.className = 'cookie-btn';
-      btn.setAttribute('aria-label', `Fortune Cookie ${i + 1}`);
-      btn.innerHTML = cookieSVG;
-
-      // Slight random rotation to mimic the natural layout
-      const rotation = (i % 2 === 0 ? -8 : 10);
-      btn.style.transform = `rotate(${rotation}deg)`;
-
-      btn.addEventListener('click', () => {
-        const randomFortune = fortunes[Math.floor(Math.random() * fortunes.length)];
-        fortuneText.textContent = randomFortune;
-        modal.classList.add('active');
-      });
-
-      grid.appendChild(btn);
-    }
-
-    closeModal.addEventListener('click', () => {
-      modal.classList.remove('active');
-    });
-
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('active');
-    });
-  </script>
+  <script src="script.js"></script>
 </body>
 </html>
