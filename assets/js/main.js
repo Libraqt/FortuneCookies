@@ -1,138 +1,186 @@
 // main.js
-// Starter archive of fortunes (new user submissions get appended to localStorage)
-const DEFAULT_FORTUNES = [
-  "Your fortune is in another fortune.",
-  "Someone you passed today is glad you existed.",
-  "Drink a glass of water before making your next big decision.",
-  "A small detour this week will lead to a surprisingly good story.",
-  "You are not behind. You are just on your own timeline.",
-  "The thing you've been overthinking is simpler than it feels.",
-  "Reply to the text you've been meaning to answer.",
-  "Today is a good day to try the restaurant you always walk past."
+
+
+// fortunes available to everyone
+var fortunes = [
+  "The fortune you seek is in another fortune.",
+  "An unexpected opportunity will lead to personal growth.",
+  "The person who wrote this was thinking about you. Not you specifically. But someone like you.",
+  "Fortune favors the bold.",
+  "Text the friend you've been meaning to text.",
+  "This too shall pass, but the good parts will come back.",
+  "Someone is proud of you and hasn't said it yet.",
+  "Whatever you were about to do, do it slightly braver.",
+  "You will win an argument with yourself today.",
+  "The best snack is the one you share.",
+  "Your future self says thank you for going to bed early.",
+  "A small kindness today will travel farther than you think.",
+  "It's okay to be a beginner again.",
+  "You cannot succeed without failing.",
+  "If you are reading this, HELP ME. I am trapped in a fortune cookie factory.",
+  "Good fortune grows from within and unfolds through purpose rather than chance.",
+  "All your hard work will pay off soon.",
+  "Take the long way home.",
+  "Today's lucky number is however many deep breaths you need.",
+  "You're doing better than your brain says you are.",
+  "Someone out there laughed at a joke you told once and still remembers it.",
+  "Expect only the best and that is what you will recieve.",
+  "Do not read the next fortune. Kidding. Do it."
 ];
 
-const STORAGE_KEY = "fortune_cookie_archive_v1";
+// Fortunes that visitors send in get saved in this browser (localStorage).
 
-// Load archive from localStorage (or seed with defaults)
-function getFortunes() {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  if (!saved) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_FORTUNES));
-    return [...DEFAULT_FORTUNES];
+var savedFortunes = [];
+var stored = localStorage.getItem("myFortunes");
+if (stored) {
+  savedFortunes = JSON.parse(stored);
+}
+
+// grab the parts of the page we need
+var chooseScreen = document.getElementById("choose-screen");
+var readScreen = document.getElementById("read-screen");
+var sendScreen = document.getElementById("send-screen");
+
+var cookieGrid = document.getElementById("cookie-grid");
+var statusLine = document.getElementById("status");
+var crackStage = document.getElementById("crack-stage");
+var fortuneBand = document.getElementById("fortune-band");
+var fortuneText = document.getElementById("fortune-text");
+var readBottom = document.querySelector(".read-bottom");
+
+var sendBtn = document.getElementById("send-btn");
+var boxBtn = document.getElementById("box-btn");
+var fortuneInput = document.getElementById("fortune-input");
+var count = document.getElementById("count");
+var message = document.getElementById("message");
+var submitBtn = document.getElementById("submit-btn");
+var anotherBtn = document.getElementById("another-btn");
+var thanks = document.getElementById("thanks");
+
+
+// ---------- switching screens ----------
+function showScreen(screen) {
+  chooseScreen.classList.add("hidden");
+  readScreen.classList.add("hidden");
+  sendScreen.classList.add("hidden");
+  screen.classList.remove("hidden");
+
+  // the first screen is white, the other two are red
+  if (screen === chooseScreen) {
+    document.body.className = "on-white";
+  } else {
+    document.body.className = "on-red";
   }
-  try {
-    const parsed = JSON.parse(saved);
-    return Array.isArray(parsed) && parsed.length > 0
-      ? parsed
-      : [...DEFAULT_FORTUNES];
-  } catch {
-    return [...DEFAULT_FORTUNES];
-  }
+  window.scrollTo(0, 0);
 }
 
-function addFortune(text) {
-  const fortunes = getFortunes();
-  fortunes.push(text);
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(fortunes));
-}
 
-function getRandomFortune() {
-  const fortunes = getFortunes();
-  const randomIndex = Math.floor(Math.random() * fortunes.length);
-  return fortunes[randomIndex];
-}
-
-// DOM Elements
-const viewChoose = document.getElementById("view-choose");
-const viewReveal = document.getElementById("view-reveal");
-const viewFactory = document.getElementById("view-factory");
-
-const cookieGrid = document.getElementById("cookie-grid");
-const crackStatus = document.getElementById("crack-status");
-const fortuneSlip = document.getElementById("fortune-slip");
-const fortuneText = document.getElementById("fortune-text");
-
-const btnToFactory = document.getElementById("btn-to-factory");
-const btnSubmitCookie = document.getElementById("btn-submit-cookie");
-const fortuneInput = document.getElementById("fortune-input");
-const submitFeedback = document.getElementById("submit-feedback");
-
-// Helper to switch active screen
-function showView(targetView) {
-  [viewChoose, viewReveal, viewFactory].forEach((view) => {
-    view.classList.remove("active");
-  });
-  targetView.classList.add("active");
-}
-
-// Build the 8 cookies on View 1
-function renderCookies() {
+// ---------- screen 1:  choose your fortune ----------
+function makeCookies() {
   cookieGrid.innerHTML = "";
-  for (let i = 0; i < 8; i++) {
-    const btn = document.createElement("button");
-    btn.className = "cookie-btn";
-    btn.setAttribute("aria-label", `Crack fortune cookie ${i + 1}`);
 
-    const img = document.createElement("img");
-    img.src = "images/cookie.png";
-    img.alt = "Fortune cookie";
-    img.onerror = () => {
-      img.remove();
-      const fallback = document.createElement("span");
-      fallback.className = "cookie-fallback";
-      fallback.textContent = "🥠";
-      btn.appendChild(fallback);
-    };
+  for (var i = 0; i < 8; i++) {
+    var button = document.createElement("button");
+    button.className = "cookie";
+    button.setAttribute("aria-label", "Crack open cookie " + (i + 1));
 
-    btn.appendChild(img);
-    btn.addEventListener("click", () => handleCookieClick(btn));
-    cookieGrid.appendChild(btn);
+    var img = document.createElement("img");
+    img.src = "assets/img/fortune_cookie.png";
+    img.alt = "";
+
+    // give each cookie a random tilt so none look the same
+    var tilt = Math.floor(Math.random() * 40) - 20;
+    img.style.transform = "rotate(" + tilt + "deg)";
+
+    button.appendChild(img);
+    button.addEventListener("click", function () {
+      crackCookie(this);
+    });
+
+    cookieGrid.appendChild(button);
   }
 }
 
-// Shake animation -> transition to Reveal view -> unfold paper slip
-function handleCookieClick(button) {
+
+// ---------- screen 2: crack cookie and read ----------
+function pickFortune() {
+  var all = fortunes.concat(savedFortunes);
+  var number = Math.floor(Math.random() * all.length);
+  return all[number];
+}
+
+function crackCookie(button) {
+  // shake the cookie first
   button.classList.add("cracking");
 
-  // Reset reveal state
-  fortuneSlip.classList.remove("revealed");
-  crackStatus.textContent = "cracking the cookie...";
+  setTimeout(function () {
+    // reset the screen, then show
+    statusLine.textContent = "cracking the cookie...";
+    fortuneBand.classList.remove("open");
+    readBottom.classList.remove("open");
+    crackStage.className = "";
+    showScreen(readScreen);
 
-  setTimeout(() => {
+    // step 1: the cookie shakes
+    crackStage.classList.add("shaking");
+
+    // step 2: splits in half
+    setTimeout(function () {
+      crackStage.classList.add("cracked");
+    }, 800);
+
+    // step 3: the fortune appears
+    setTimeout(function () {
+      fortuneText.textContent = pickFortune();
+      statusLine.textContent = "your fortune:";
+      fortuneBand.classList.add("open");
+      readBottom.classList.add("open");
+    }, 1300);
+
     button.classList.remove("cracking");
-    fortuneText.textContent = getRandomFortune();
-    showView(viewReveal);
-
-    // Pause briefly for anticipation, then unfold the fortune slip
-    setTimeout(() => {
-      crackStatus.textContent = "a stranger left this for you:";
-      fortuneSlip.classList.add("revealed");
-    }, 650);
-  }, 550);
+  }, 650);
 }
 
-// Go from Reveal -> Factory
-btnToFactory.addEventListener("click", () => {
-  submitFeedback.textContent = "";
+function goToSendScreen() {
   fortuneInput.value = "";
-  showView(viewFactory);
+  count.textContent = "0 / 140";
+  message.textContent = "";
+  thanks.classList.add("hidden");
+  submitBtn.classList.remove("hidden");
+  showScreen(sendScreen);
+  fortuneInput.focus();
+}
+
+sendBtn.addEventListener("click", goToSendScreen);
+boxBtn.addEventListener("click", goToSendScreen);
+
+
+// ---------- screen 3: send a fortune ----------
+fortuneInput.addEventListener("input", function () {
+  count.textContent = fortuneInput.value.length + " / 140";
 });
 
-// Submit fortune (if typed) and return to Choose screen
-btnSubmitCookie.addEventListener("click", () => {
-  const newFortune = fortuneInput.value.trim();
+submitBtn.addEventListener("click", function () {
+  var newFortune = fortuneInput.value.trim();
 
-  if (newFortune.length > 0) {
-    addFortune(newFortune);
-    submitFeedback.textContent = "Fortune sent to the factory!";
-    setTimeout(() => {
-      showView(viewChoose);
-    }, 600);
-  } else {
-    // Allow users to go eat another cookie even if they skip writing one
-    showView(viewChoose);
+  if (newFortune.length < 3) {
+    message.textContent = "write a little more before you send it.";
+    return;
   }
+
+  savedFortunes.push(newFortune);
+  localStorage.setItem("myFortunes", JSON.stringify(savedFortunes));
+
+  message.textContent = "";
+  submitBtn.classList.add("hidden");
+  thanks.classList.remove("hidden");
 });
 
-// Initialize
-renderCookies();
+anotherBtn.addEventListener("click", function () {
+  makeCookies();
+  showScreen(chooseScreen);
+});
+
+
+// ---------- start ----------
+makeCookies();
