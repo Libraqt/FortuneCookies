@@ -1,284 +1,295 @@
 /* styles.css */
-/* ===== RESET & BASE ===== */
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
+/* ---------- basics ---------- */
+:root {
+  --red: #e30d0d;
+  --white: #f6f6f6;
+  --grey: #d9d9d9;
+  --ink: #111;
 }
 
-:root {
-  --takeout-red: #f50505;
-  --ink-black: #111111;
-  --paper-white: #f7f7f7;
-  --input-grey: #dcdcdc;
-  --font-serif: "Playfair Display", Georgia, serif;
-  --font-mono: "IBM Plex Mono", "Courier New", monospace;
-  --font-display: "Oswald", "Arial Narrow", sans-serif;
-}
+* { box-sizing: border-box; }
 
 body {
+  margin: 0;
   min-height: 100vh;
-  background-color: #ffffff;
-  color: var(--ink-black);
-  overflow-x: hidden;
+  font-family: "IBM Plex Sans Condensed", sans-serif;
+  color: var(--ink);
+  transition: background 0.4s;
 }
 
-/* ===== VIEW SWITCHING ===== */
-.view {
-  display: none;
+body.on-white { background: #fff; }
+body.on-red   { background: var(--red); }
+
+.hidden { display: none !important; }
+
+.screen {
   min-height: 100vh;
-  width: 100%;
   padding: 2rem 1.5rem;
 }
 
-.view.active {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
+button { font-family: inherit; cursor: pointer; }
+
+button:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 
-.red-bg {
-  background-color: var(--takeout-red);
-}
-
-/* ===== VIEW 1: STACKED TITLE & COOKIE GRID ===== */
-.stacked-title {
+/* ---------- screen 1: choose ---------- */
+.stack {
+  margin: 0 auto;
   text-align: center;
-  line-height: 0.92;
-  margin-top: 0.5rem;
-  user-select: none;
-}
-
-.title-line {
-  font-family: var(--font-display);
-  font-size: clamp(2.1rem, 5.2vw, 4rem);
-  font-weight: 600;
-  letter-spacing: 0.04em;
+  font-family: "Archivo Black", sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4.6vw, 3rem);
+  line-height: 0.9;
   text-transform: uppercase;
+  color: var(--red);
 }
 
-.title-line.outline {
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--takeout-red);
-}
-
-.title-line.solid {
-  color: var(--takeout-red);
-}
-
-.cookie-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(110px, 180px));
-  gap: 2.5rem 3rem;
-  justify-content: center;
-  align-items: center;
-  width: 100%;
-  max-width: 960px;
-  margin: 2rem auto;
-}
-
-.cookie-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  padding: 0.5rem;
-  transition: transform 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  position: relative;
-}
-
-.cookie-btn:hover {
-  transform: scale(1.08) rotate(-4deg);
-}
-
-.cookie-btn:active {
-  transform: scale(0.95);
-}
-
-.cookie-btn img {
-  width: 100%;
-  max-width: 150px;
-  height: auto;
+.stack span {
   display: block;
-  mix-blend-mode: multiply; /* helps blend white-background cookie PNGs/JPGs */
+  color: transparent;
+  -webkit-text-stroke: 1px var(--red);
 }
 
-/* Fallback CSS cookie if image file isn't added yet */
-.cookie-fallback {
-  font-size: 4.5rem;
-  line-height: 1;
+.stack span.solid {
+  color: var(--red);
+  -webkit-text-stroke: 0;
 }
 
-.cookie-btn.cracking {
-  animation: shake 0.45s ease-in-out infinite;
+#cookie-grid {
+  max-width: 1000px;
+  margin: 2rem auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 2rem 1rem;
 }
 
-@keyframes shake {
-  0%, 100% { transform: rotate(0deg) scale(1.08); }
-  25% { transform: rotate(-10deg) scale(1.1); }
-  50% { transform: rotate(10deg) scale(1.1); }
-  75% { transform: rotate(-6deg) scale(1.08); }
+.cookie {
+  background: none;
+  border: none;
+  padding: 0.5rem;
+  transition: transform 0.2s;
 }
 
-.choose-prompt {
-  font-family: var(--font-serif);
-  font-size: clamp(1.8rem, 3.2vw, 2.75rem);
-  margin-bottom: 1rem;
-  letter-spacing: 0.01em;
-}
-
-/* ===== VIEW 2: REVEAL ===== */
-.crack-status {
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  color: var(--ink-black);
-  margin-top: 2rem;
-  letter-spacing: 0.03em;
-}
-
-.fortune-slip {
-  width: 100vw;
-  background-color: var(--paper-white);
-  padding: 2.2rem 1.5rem;
-  text-align: center;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-  transform: scaleX(0);
-  opacity: 0;
-  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
-}
-
-.fortune-slip.revealed {
-  transform: scaleX(1);
-  opacity: 1;
-}
-
-.fortune-slip p {
-  font-family: var(--font-serif);
-  font-size: clamp(1.6rem, 3.8vw, 3.1rem);
-  color: var(--ink-black);
-  max-width: 1100px;
+.cookie img {
+  width: 100%;
+  max-width: 190px;
+  display: block;
   margin: 0 auto;
 }
 
-.reveal-actions {
+.cookie:hover { transform: scale(1.08) rotate(-3deg); }
+
+/* the shake that plays when you pick a cookie */
+.cookie.cracking { animation: shake 0.6s; }
+
+@keyframes shake {
+  0%, 100% { transform: rotate(0); }
+  15% { transform: rotate(-14deg) scale(1.1); }
+  30% { transform: rotate(14deg) scale(1.1); }
+  45% { transform: rotate(-12deg) scale(1.1); }
+  60% { transform: rotate(12deg) scale(1.1); }
+  80% { transform: rotate(-6deg) scale(1.15); }
+}
+
+.prompt {
+  text-align: center;
+  font-family: "Fraunces", serif;
+  font-size: 2rem;
+  margin: 1rem 0 0;
+}
+
+/* ---------- screen 2: read ---------- */
+#read-screen {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
+  justify-content: space-between;
+  text-align: center;
+  padding-bottom: 0;
+  position:relative; 
 }
 
-.takeout-img {
-  width: 135px;
-  height: auto;
-  background: #ffffff;
-  padding: 6px;
+#status {
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.95rem;
+  margin: 1rem 0;
 }
 
-/* ===== VIEW 3: FACTORY ===== */
-.factory-layout {
+#fortune-band {
+  width: calc(100% + 3rem);      /* runs edge to edge */
+  background: var(--white);
+  padding: 2.5rem 1.5rem;
+  opacity: 0;
+  transform: scaleY(0.2);
+  transition: opacity 0.5s, transform 0.5s;
+}
+
+#fortune-band.open {
+  opacity: 1;
+  transform: scaleY(1);
+}
+
+#fortune-text {
+  margin: 0 auto;
+  max-width: 28ch;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: clamp(1.6rem, 4.5vw, 2.8rem);
+  line-height: 1.25;
+}
+
+.read-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  opacity: 0;
+  transition: opacity 0.5s 0.4s;
+}
+
+.read-bottom.open { opacity: 1; }
+
+.box-btn {
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+.box-btn img {
+  width: 120px;
+  display: block;
+  background: #fff;
+}
+
+/* ---------- screen 3: send ---------- */
+#send-screen h2 {
+  max-width: 14ch;
+  margin: 0 0 1.5rem 3rem;
+    font-family: "Shojumaru", system-ui;
+  font-weight: 400;
+  font-size: clamp(1.6rem, 4vw, 2.4rem);
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--white);
+}
+
+.send-row {
+  max-width: 1000px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 4rem;
+  align-items: start;
+}
+
+textarea {
+  width: 100%;
+  height: 360px;
+  padding: 2rem;
+  border: none;
+  border-radius: 14px;
+  background: var(--grey);
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1rem;
+  resize: none;
+}
+
+.wrapped {
+  width: 100%;
+  max-width: 300px;
+  background: #fff;
+}
+
+#count, #message {
+  max-width: 1000px;
+  margin: 0.6rem auto 0;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 0.85rem;
+  color: var(--white);
+}
+
+#message { min-height: 1.2em; }
+
+.send-buttons {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  gap: 3rem;
-  width: 100%;
-  max-width: 1000px;
-  margin: auto 0;
+  gap: 1rem;
+  margin-top: 1.5rem;
 }
 
-.factory-left {
-  flex: 1 1 360px;
-  max-width: 480px;
-}
-
-.factory-title {
-  font-family: var(--font-mono);
-  font-size: clamp(1.4rem, 2.5vw, 2rem);
-  font-weight: 400;
-  color: #ffffff;
-  line-height: 1.25;
-  margin-bottom: 1.25rem;
-  letter-spacing: 0.04em;
-}
-
-.fortune-textarea {
-  width: 100%;
-  height: 360px;
-  background-color: var(--input-grey);
+.pill {
+  background: var(--white);
   border: none;
-  border-radius: 16px;
-  padding: 1.75rem;
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  color: var(--ink-black);
-  resize: none;
-  outline: none;
+  border-radius: 14px;
+  padding: 0.6rem 2.2rem;
+  font-family: "IBM Plex Mono", monospace;
+  font-size: 1.2rem;
 }
 
-.fortune-textarea::placeholder {
-  color: #333333;
+.pill.small { font-size: 0.85rem; padding: 0.2rem 2.5rem; }
+
+.pill:hover { background: #fff; }
+
+#thanks {
+  margin-top: 2rem;
+  text-align: center;
+  color: var(--white);
+   font-family: "Shojumaru", system-ui;
+  font-size: 1.4rem;
 }
 
-.submit-feedback {
-  font-family: var(--font-mono);
-  font-size: 0.85rem;
-  color: #ffffff;
-  margin-top: 0.6rem;
-  min-height: 1.2rem;
+#thanks img {
+  width: 140px;
+  border: 6px solid #fff;
 }
 
-.factory-right {
-  flex: 0 1 320px;
-  display: flex;
-  justify-content: center;
+/* ---------- phones ---------- */
+@media (max-width: 700px) {
+  #cookie-grid { grid-template-columns: repeat(2, 1fr); }
+  .send-row { grid-template-columns: 1fr; gap: 1.5rem; }
+  .wrapped { max-width: 180px; }
+  textarea { height: 240px; }
+  #send-screen h2 { margin-left: 0; }
 }
 
-.wrapped-cookie-img {
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+/* the cookie that cracks open on the read screen */
+#crack-stage {
+  position: absolute;
+  left: calc(50% - 130px);
+  top: calc(50% - 90px);
+  width: 260px;
+  height: 180px;
+  pointer-events: none;
+}
+
+#crack-stage .half {
+  position: absolute;
+  top: 0;
+  left: 0;
   width: 100%;
-  max-width: 300px;
-  height: auto;
-  background: #ffffff;
-  padding: 8px;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.6s ease-in, opacity 0.6s;
 }
 
-.factory-bottom {
-  margin-bottom: 1.5rem;
+/* each image shows only one half of the cookie */
+#crack-stage .left  { clip-path: inset(0 50% 0 0); }
+#crack-stage .right { clip-path: inset(0 0 0 50%); }
+
+#crack-stage.shaking { animation: shake 0.7s; }
+
+/* the two halves fall apart */
+#crack-stage.cracked .left {
+  transform: translate(-90px, 40px) rotate(-25deg);
+  opacity: 0;
 }
-
-/* ===== SHARED BUTTON ===== */
-.pill-btn {
-  font-family: var(--font-mono);
-  font-size: 1rem;
-  background-color: var(--paper-white);
-  color: var(--ink-black);
-  border: none;
-  border-radius: 999px;
-  padding: 0.55rem 2.75rem;
-  cursor: pointer;
-  transition: transform 0.15s ease, background-color 0.15s ease;
-}
-
-.pill-btn:hover {
-  transform: scale(1.04);
-  background-color: #ffffff;
-}
-
-.pill-btn:active {
-  transform: scale(0.97);
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 720px) {
-  .cookie-grid {
-    grid-template-columns: repeat(2, minmax(110px, 160px));
-    gap: 1.5rem;
-  }
-
-  .fortune-textarea {
-    height: 240px;
-  }
+#crack-stage.cracked .right {
+  transform: translate(90px, 40px) rotate(25deg);
+  opacity: 0;
 }
